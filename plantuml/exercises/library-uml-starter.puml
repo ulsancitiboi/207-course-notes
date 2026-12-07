@@ -42,4 +42,78 @@ abstract class Item {
 
 ' TODO: add the arrows between all of your types.
 
+interface Borrowable {
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + isOnLoan() : boolean
+  + getLoanPeriodDays() : int
+}
+
+abstract class LoanableItem {
+  - loanPeriodDays : int
+  - onLoan : boolean
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + isOnLoan() : boolean
+  + getLoanPeriodDays() : int
+  + placeHold(member : Member) : Hold
+}
+
+class Book {
+  + Book(title : String, catalogueNumber : String)
+}
+
+class DVD {
+  + DVD(title : String, catalogueNumber : String)
+}
+
+class ReferenceItem {
+  + ReferenceItem(title : String, catalogueNumber : String)
+}
+
+class Catalogue {
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+}
+
+abstract class Person {
+  - name : String
+  + getName() : String
+}
+
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  + logIn(memberNumber : String) : boolean
+  + borrow(item : Borrowable) : void
+  + placeHold(item : LoanableItem) : Hold
+  + setLateFee(amount : double) : void
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Hold {
+  - datePlaced : LocalDate
+  + getMember() : Member
+  + getItem() : LoanableItem
+}
+
+Item <|-- LoanableItem
+Item <|-- ReferenceItem
+Borrowable <|.. LoanableItem
+LoanableItem <|-- Book
+LoanableItem <|-- DVD
+
+Person <|-- Member
+Person <|-- Librarian
+
+Catalogue "1" o-- "*" Item : contains
+LoanableItem "1" *-- "*" Hold : holds
+Hold "*" --> "1" Member : placed by
+Member "1" --> "*" Borrowable : borrows
+Librarian ..> Catalogue : adds items to
+Librarian ..> Member : waives fee for
 @enduml
